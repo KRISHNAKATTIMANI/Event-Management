@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - EventHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12" data-aos="fade-down">
+            <h1 class="display-5 fw-bold text-primary">
+                <i class="fas fa-user me-3"></i>My Profile
+            </h1>
+            <p class="lead text-muted">Manage your personal information and account settings</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Profile Information -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4" data-aos="fade-up">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-edit me-2"></i>Personal Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('user.profile') }}" id="profileForm" enctype="multipart/form-data">
+                        <!-- Profile Photo Section -->
+                        <div class="row mb-4">
+                            <div class="col-12 text-center">
+                                <div class="profile-photo-container mb-3">
+                                    <div class="profile-photo-wrapper position-relative d-inline-block">
+                                        <img id="profilePhotoPreview" 
+                                             src="{{ session.user_data.photo_url if session.user_data.get('photo_url') else '/static/images/default-avatar.png' }}" 
+                                             class="profile-photo rounded-circle shadow" 
+                                             alt="Profile Photo"
+                                             style="width: 120px; height: 120px; object-fit: cover; border: 4px solid #e9ecef;">
+                                        <label for="profilePhoto" class="profile-photo-upload-btn btn btn-primary btn-sm rounded-circle position-absolute" 
+                                               style="bottom: 5px; right: 5px; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-camera" style="font-size: 12px;"></i>
+                                        </label>
+                                        <input type="file" id="profilePhoto" name="profile_photo" accept="image/*" class="d-none">
+                                    </div>
+                                </div>
+                                <h6 class="text-muted mb-0">Click the camera icon to update your photo</h6>
+                                <small class="text-muted">Recommended: Square image, max 5MB</small>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label fw-bold">
+                                    <i class="fas fa-user me-2"></i>Full Name
+                                </label>
+                                <input type="text" 
+                                       class="form-control form-control-lg" 
+                                       id="name" 
+                                       name="name" 
+                                       value="{{ session.user_data.name }}"
+                                       required 
+                                       placeholder="Enter your full name">
+                                <div class="invalid-feedback" id="nameError"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-2"></i>Email Address
+                                </label>
+                                <input type="email" 
+                                       class="form-control form-control-lg" 
+                                       id="email" 
+                                       value="{{ session.user_data.email }}"
+                                       readonly
+                                       style="background-color: #f8f9fa;">
+                                <small class="form-text text-muted">Email cannot be changed</small>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label fw-bold">
+                                    <i class="fas fa-phone me-2"></i>Phone Number
+                                </label>
+                                <input type="tel" 
+                                       class="form-control form-control-lg" 
+                                       id="phone" 
+                                       name="phone" 
+                                       value="{{ session.user_data.phone or '' }}"
+                                       placeholder="Enter your phone number">
+                                <div class="invalid-feedback" id="phoneError"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="role" class="form-label fw-bold">
+                                    <i class="fas fa-user-tag me-2"></i>Account Type
+                                </label>
+                                <input type="text" 
+                                       class="form-control form-control-lg" 
+                                       id="role" 
+                                       value="{{ session.user_data.role.title() }}"
+                                       readonly
+                                       style="background-color: #f8f9fa;">
+                                <small class="form-text text-muted">Account type cannot be changed</small>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex">
+                            <button type="submit" class="btn btn-primary btn-lg" id="updateBtn">
+                                <i class="fas fa-save me-2"></i>
+                                <span class="btn-text">Update Profile</span>
+                                <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                            </button>
+                            <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Stats -->
+        <div class="col-lg-4">
+            <!-- Account Summary -->
+            <div class="card border-0 shadow-sm mb-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Account Summary
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Account Type:</span>
+                        <span class="badge bg-primary fs-6">{{ session.user_data.role.title() }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Member Since:</span>
+                        <span class="fw-bold">November 2025</span>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <a href="{{ url_for('user.bookings') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-ticket-alt me-2"></i>View Bookings
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('user.events') }}" class="btn btn-outline-success">
+                            <i class="fas fa-calendar me-2"></i>Browse Events
+                        </a>
+                        <a href="{{ url_for('user.bookings') }}" class="btn btn-outline-info">
+                            <i class="fas fa-list me-2"></i>My Bookings
+                        </a>
+                        <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <hr class="my-3">
+                        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to logout?')">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm" data-aos="fade-up">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>Account Security
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Password Management</h6>
+                            <p class="text-muted mb-3">Your password is managed through Firebase Authentication. Use the password reset feature if needed.</p>
+                            <button class="btn btn-outline-warning" onclick="resetPassword()">
+                                <i class="fas fa-key me-2"></i>Reset Password
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Account Security</h6>
+                            <p class="text-muted mb-3">Your account is secured with Firebase Authentication. Keep your email and password safe.</p>
+                            <div class="alert alert-info mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <small>Last login: Today</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-control:read-only {
+    background-color: #f8f9fa;
+    opacity: 0.8;
+}
+
+.badge {
+    font-size: 0.9em !important;
+}
+
+.card {
+    transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.profile-photo-wrapper {
+    transition: transform 0.3s ease;
+}
+
+.profile-photo-wrapper:hover {
+    transform: scale(1.05);
+}
+
+.profile-photo-upload-btn {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.profile-photo-upload-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.profile-photo {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.profile-photo:hover {
+    filter: brightness(0.9);
+}
+
+@media (max-width: 768px) {
+    .display-5 {
+        font-size: 2.5rem;
+    }
+    
+    .profile-photo {
+        width: 100px !important;
+        height: 100px !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const profileForm = document.getElementById('profileForm');
+    const updateBtn = document.getElementById('updateBtn');
+    const nameInput = document.getElementById('name');
+    const phoneInput = document.getElementById('phone');
+
+    // Form validation
+    profileForm.addEventListener('submit', function(e) {
+        let isValid = true;
+
+        // Clear previous errors
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+
+        // Name validation
+        if (!nameInput.value.trim()) {
+            nameInput.classList.add('is-invalid');
+            document.getElementById('nameError').textContent = 'Name is required';
+            isValid = false;
+        } else if (nameInput.value.trim().length < 2) {
+            nameInput.classList.add('is-invalid');
+            document.getElementById('nameError').textContent = 'Name must be at least 2 characters';
+            isValid = false;
+        }
+
+        // Phone validation (optional but if provided, should be valid)
+        if (phoneInput.value.trim() && !isValidPhone(phoneInput.value)) {
+            phoneInput.classList.add('is-invalid');
+            document.getElementById('phoneError').textContent = 'Please enter a valid phone number';
+            isValid = false;
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+            return false;
+        }
+
+        // Show loading state
+        const btnText = updateBtn.querySelector('.btn-text');
+        const spinner = updateBtn.querySelector('.spinner-border');
+        
+        btnText.textContent = 'Updating...';
+        spinner.classList.remove('d-none');
+        updateBtn.disabled = true;
+    });
+
+    // Phone number validation helper
+    function isValidPhone(phone) {
+        // Basic phone validation - adjust regex as needed
+        const phoneRegex = /^[\+]?[0-9\s\-\(\)]{10,}$/;
+        return phoneRegex.test(phone.trim());
+    }
+
+    // Real-time validation
+    nameInput.addEventListener('input', function() {
+        if (this.classList.contains('is-invalid')) {
+            if (this.value.trim().length >= 2) {
+                this.classList.remove('is-invalid');
+            }
+        }
+    });
+
+    phoneInput.addEventListener('input', function() {
+        if (this.classList.contains('is-invalid')) {
+            if (!this.value.trim() || isValidPhone(this.value)) {
+                this.classList.remove('is-invalid');
+            }
+        }
+    });
+
+    // Profile photo upload handling
+    const profilePhotoInput = document.getElementById('profilePhoto');
+    const profilePhotoPreview = document.getElementById('profilePhotoPreview');
+
+    if (profilePhotoInput) {
+        profilePhotoInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Please select a valid image file (JPG, PNG, or GIF)');
+                    this.value = '';
+                    return;
+                }
+
+                // Validate file size (5MB max)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Please select an image smaller than 5MB');
+                    this.value = '';
+                    return;
+                }
+
+                // Create preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    profilePhotoPreview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Animate elements
+    if (typeof AOS !== 'undefined') {
+        AOS.refresh();
+    }
+});
+
+function resetPassword() {
+    if (confirm('This will send a password reset email to your registered email address. Continue?')) {
+        // You can implement Firebase password reset here
+        alert('Password reset functionality would be implemented here with Firebase Auth.');
+    }
+}
+</script>
+{% endblock %}

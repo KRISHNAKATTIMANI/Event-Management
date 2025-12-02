@@ -1,0 +1,16 @@
+{
+  "firebase_config": {
+    "apiKey": "AIzaSyBwMjyqmVB3Dp6aC9wMcTfSHnHOl4gsJOc",
+    "authDomain": "event-management-system-221d5.firebaseapp.com",
+    "projectId": "event-management-system-221d5",
+    "storageBucket": "event-management-system-221d5.firebasestorage.app",
+    "messagingSenderId": "508131258234",
+    "appId": "1:508131258234:web:a6aa145cb721caefff70c3"
+  },
+  "admin_emails": [
+    "admin@example.com",
+    "manager@example.com",
+    "krishnakattimanimb@gmail.com"
+  ],
+  "firebase_web_api_key": "AIzaSyBwMjyqmVB3Dp6aC9wMcTfSHnHOl4gsJOc"
+}

@@ -1,0 +1,12 @@
+<!-- SVG placeholder for Food Festival buffet image -->
+<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="300" fill="#f8f9fa"/>
+  <rect x="50" y="50" width="300" height="200" fill="#e9ecef" stroke="#dee2e6" stroke-width="2"/>
+  <circle cx="100" cy="120" r="20" fill="#fd7e14"/>
+  <circle cx="150" cy="120" r="20" fill="#198754"/>
+  <circle cx="200" cy="120" r="20" fill="#dc3545"/>
+  <circle cx="250" cy="120" r="20" fill="#6f42c1"/>
+  <circle cx="300" cy="120" r="20" fill="#0d6efd"/>
+  <text x="200" y="180" text-anchor="middle" fill="#6c757d" font-family="Arial" font-size="16">Food Festival Buffet</text>
+  <text x="200" y="200" text-anchor="middle" fill="#6c757d" font-family="Arial" font-size="12">Diverse Cuisines & Culinary Delights</text>
+</svg>

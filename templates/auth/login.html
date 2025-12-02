@@ -1,0 +1,643 @@
+{% extends "base.html" %}
+
+{% block title %}Login - EventHub{% endblock %}
+
+{% block extra_css %}
+<style>
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+    background: #000;
+}
+
+.bg-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    animation: bgSlideShow 20s infinite;
+}
+
+.bg-slide:nth-child(1) {
+    background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+    animation-delay: 0s;
+}
+
+.bg-slide:nth-child(2) {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    animation-delay: 5s;
+}
+
+.bg-slide:nth-child(3) {
+    background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+    animation-delay: 10s;
+}
+
+.bg-slide:nth-child(4) {
+    background: linear-gradient(225deg, #fa709a 0%, #fee140 100%);
+    animation-delay: 15s;
+}
+
+.animated-shapes {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.shape {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    animation: float 15s infinite ease-in-out;
+}
+
+.shape:nth-child(1) {
+    width: 300px;
+    height: 300px;
+    top: 10%;
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.shape:nth-child(2) {
+    width: 200px;
+    height: 200px;
+    top: 60%;
+    left: 70%;
+    animation-delay: 2s;
+}
+
+.shape:nth-child(3) {
+    width: 250px;
+    height: 250px;
+    top: 30%;
+    left: 80%;
+    animation-delay: 4s;
+}
+
+.shape:nth-child(4) {
+    width: 180px;
+    height: 180px;
+    top: 70%;
+    left: 20%;
+    animation-delay: 1s;
+}
+
+.shape:nth-child(5) {
+    width: 150px;
+    height: 150px;
+    top: 20%;
+    left: 50%;
+    animation-delay: 3s;
+}
+
+@keyframes bgSlideShow {
+    0% { opacity: 0; }
+    5% { opacity: 1; }
+    25% { opacity: 1; }
+    30% { opacity: 0; }
+    100% { opacity: 0; }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-100px) rotate(180deg);
+    }
+}
+
+.particle-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    animation: particleFloat 10s infinite linear;
+}
+
+.particle:nth-child(odd) {
+    animation-duration: 15s;
+}
+
+@keyframes particleFloat {
+    0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-100vh) translateX(100px);
+        opacity: 0;
+    }
+}
+
+section {
+    position: relative;
+    z-index: 2;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(10px);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Animated Background -->
+<div class="animated-bg">
+    <!-- Gradient Backgrounds -->
+    <div class="bg-slide"></div>
+    <div class="bg-slide"></div>
+    <div class="bg-slide"></div>
+    <div class="bg-slide"></div>
+    
+    <!-- Floating Shapes -->
+    <div class="animated-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+    
+    <!-- Floating Particles -->
+    <div class="particle-container">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 2.5s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 4.5s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 1.5s;"></div>
+        <div class="particle" style="left: 15%; animation-delay: 3.5s;"></div>
+    </div>
+</div>
+
+<!-- Event Showcase Carousel -->
+<div class="event-showcase-carousel" id="eventShowcase">
+    <div class="carousel-container">
+        {% if featured_events %}
+            {% for event in featured_events %}
+            <div class="carousel-slide {{ 'active' if loop.first else '' }}">
+                <div class="slide-content">
+                    <img src="{{ event.image if event.image else '/static/images/events/default-event.jpg' }}" 
+                         alt="{{ event.title }}" class="slide-image">
+                    <div class="slide-overlay">
+                        <h3>{{ event.title }}</h3>
+                        <p>{{ event.description[:50] }}{{ '...' if event.description|length > 50 else '' }}</p>
+                        <div class="event-details">
+                            <small class="d-block">
+                                <i class="fas fa-map-marker-alt me-1"></i>{{ event.location }}
+                            </small>
+                            {% if event.price > 0 %}
+                                <small class="d-block">
+                                    <i class="fas fa-tag me-1"></i>₹{{ event.price }}
+                                </small>
+                            {% else %}
+                                <small class="d-block text-success">
+                                    <i class="fas fa-gift me-1"></i>FREE EVENT
+                                </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Fallback slides if no events found -->
+            <div class="carousel-slide active">
+                <div class="slide-content">
+                    <img src="/static/images/events/wedding.jpg" alt="Wedding Hall" class="slide-image">
+                    <div class="slide-overlay">
+                        <h3>Wedding Hall</h3>
+                        <p>Elegant venues for your special day</p>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-slide">
+                <div class="slide-content">
+                    <img src="/static/images/events/function_hall.jpg" alt="Function Hall" class="slide-image">
+                    <div class="slide-overlay">
+                        <h3>Function Hall</h3>
+                        <p>Beautiful decorations for every occasion</p>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-slide">
+                <div class="slide-content">
+                    <img src="/static/images/events/birthday.jpg" alt="Birthday Celebration" class="slide-image">
+                    <div class="slide-overlay">
+                        <h3>Birthday Celebration</h3>
+                        <p>Magical moments & joyful celebrations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-slide">
+                <div class="slide-content">
+                    <img src="/static/images/events/food.jpg" alt="Food Festival" class="slide-image">
+                    <div class="slide-overlay">
+                        <h3>Food Festival</h3>
+                        <p>Diverse cuisines & culinary delights</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    <div class="carousel-indicators">
+        {% set num_slides = featured_events|length if featured_events else 4 %}
+        {% for i in range(num_slides) %}
+            <button class="indicator {{ 'active' if loop.first else '' }}" data-slide="{{ loop.index0 }}"></button>
+        {% endfor %}
+    </div>
+</div>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-lg border-0 animate__animated animate__fadeInUp" data-aos="fade-up">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-sign-in-alt fa-3x text-primary mb-3"></i>
+                            <h2 class="fw-bold">Welcome Back</h2>
+                            <p class="text-muted">Sign in to your account</p>
+                        </div>
+
+                        <form method="POST" id="loginForm">
+                            <div class="mb-3">
+                                <label for="accountType" class="form-label fw-bold">
+                                    <i class="fas fa-user-tag me-2"></i>Account Type
+                                </label>
+                                <select class="form-select form-select-lg" id="accountType" name="account_type" required>
+                                    <option value="">Select Account Type</option>
+                                    <option value="user" selected>User</option>
+                                    <option value="admin">Administrator</option>
+                                </select>
+                                <div class="invalid-feedback" id="accountTypeError"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-2"></i>Email Address
+                                </label>
+                                <input type="email" 
+                                       class="form-control form-control-lg" 
+                                       id="email" 
+                                       name="email" 
+                                       required 
+                                       placeholder="Enter your email">
+                                <div class="invalid-feedback" id="emailError"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" 
+                                           class="form-control form-control-lg" 
+                                           id="password" 
+                                           name="password" 
+                                           required 
+                                           placeholder="Enter your password">
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="invalid-feedback" id="passwordError"></div>
+                            </div>
+
+                            <div class="mb-3 d-flex justify-content-between align-items-center">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="rememberMe" name="remember_me">
+                                    <label class="form-check-label" for="rememberMe">
+                                        Remember me
+                                    </label>
+                                </div>
+                                <a href="{{ url_for('auth.forgot_password') }}" class="text-decoration-none">
+                                    Forgot Password?
+                                </a>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3" id="loginBtn">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                <span class="btn-text">Sign In</span>
+                                <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                            </button>
+                        </form>
+
+                        <div class="text-center">
+                            <p class="mb-0">Don't have an account? 
+                                <a href="{{ url_for('auth.register') }}" class="text-decoration-none fw-bold">
+                                    Sign up here
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('password');
+
+    // Toggle password visibility
+    togglePassword.addEventListener('click', function() {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        
+        const icon = this.querySelector('i');
+        icon.classList.toggle('fa-eye');
+        icon.classList.toggle('fa-eye-slash');
+    });
+
+    // Form validation
+    loginForm.addEventListener('submit', function(e) {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        
+        let isValid = true;
+
+        // Clear previous errors
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+
+        // Email validation
+        if (!email) {
+            document.getElementById('email').classList.add('is-invalid');
+            document.getElementById('emailError').textContent = 'Email is required';
+            isValid = false;
+        } else if (!isValidEmail(email)) {
+            document.getElementById('email').classList.add('is-invalid');
+            document.getElementById('emailError').textContent = 'Please enter a valid email address';
+            isValid = false;
+        }
+
+        // Password validation
+        if (!password) {
+            document.getElementById('password').classList.add('is-invalid');
+            document.getElementById('passwordError').textContent = 'Password is required';
+            isValid = false;
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+            return false;
+        }
+
+        // Show loading state
+        const btnText = loginBtn.querySelector('.btn-text');
+        const spinner = loginBtn.querySelector('.spinner-border');
+        
+        btnText.textContent = 'Signing In...';
+        spinner.classList.remove('d-none');
+        loginBtn.disabled = true;
+    });
+
+    // Email validation helper
+    function isValidEmail(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+    }
+
+    // Handle account type selection
+    const accountTypeSelect = document.getElementById('accountType');
+    if (accountTypeSelect) {
+        accountTypeSelect.addEventListener('change', function() {
+            const selectedType = this.value;
+            const demoCredentials = document.querySelector('.demo-credentials');
+            
+            // Update demo credentials based on account type
+            if (selectedType === 'admin') {
+                demoCredentials.innerHTML = `
+                    <div class="alert alert-info mb-3">
+                        <strong>Demo Admin Login:</strong><br>
+                        Email: krishnakattimanimb@gmail.com<br>
+                        Password: admin123
+                    </div>
+                `;
+            } else {
+                demoCredentials.innerHTML = `
+                    <div class="alert alert-info mb-3">
+                        <strong>Demo User Login:</strong><br>
+                        Email: user@example.com<br>
+                        Password: user123
+                    </div>
+                `;
+            }
+        });
+    }
+
+    // Event Showcase Carousel
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.carousel-slide');
+    const indicators = document.querySelectorAll('.indicator');
+    
+    function showSlide(index) {
+        // Hide all slides
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === index);
+            indicators[i].classList.toggle('active', i === index);
+        });
+        currentSlide = index;
+    }
+    
+    // Auto-advance carousel
+    function nextSlide() {
+        currentSlide = (currentSlide + 1) % slides.length;
+        showSlide(currentSlide);
+    }
+    
+    // Set up auto-advance
+    setInterval(nextSlide, 4000);
+    
+    // Handle indicator clicks
+    indicators.forEach((indicator, index) => {
+        indicator.addEventListener('click', () => showSlide(index));
+    });
+
+    // Add smooth animations
+    if (typeof gsap !== 'undefined') {
+        gsap.from('.card', {
+            duration: 1,
+            y: 50,
+            opacity: 0,
+            ease: 'power2.out',
+            delay: 0.5
+        });
+        gsap.from('.event-showcase-carousel', {
+            duration: 1.2,
+            y: -30,
+            opacity: 0,
+            ease: 'power2.out'
+        });
+    } else {
+        // Fallback CSS animation
+        const card = document.querySelector('.card');
+        if (card) {
+            card.style.animation = 'slideUp 1s ease-out 0.5s both';
+        }
+        const carousel = document.querySelector('.event-showcase-carousel');
+        if (carousel) {
+            carousel.style.animation = 'slideDown 1.2s ease-out both';
+        }
+    }
+});
+</script>
+
+<style>
+/* Event Showcase Carousel Styles */
+.event-showcase-carousel {
+    position: relative;
+    height: 300px;
+    overflow: hidden;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    margin-bottom: 2rem;
+}
+
+.carousel-container {
+    position: relative;
+    height: 100%;
+}
+
+.carousel-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+}
+
+.carousel-slide.active {
+    opacity: 1;
+}
+
+.slide-content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.slide-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.8);
+}
+
+.slide-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    color: white;
+    padding: 40px 30px 30px;
+    text-align: center;
+}
+
+.slide-overlay h3 {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.slide-overlay p {
+    font-size: 1.1rem;
+    margin: 0;
+    opacity: 0.9;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.carousel-indicators {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+}
+
+.indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.5);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.indicator.active {
+    background: #fff;
+    border-color: #fff;
+}
+
+.indicator:hover {
+    background: rgba(255,255,255,0.7);
+    transform: scale(1.2);
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .event-showcase-carousel {
+        height: 250px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .slide-overlay h3 {
+        font-size: 1.5rem;
+    }
+    
+    .slide-overlay p {
+        font-size: 1rem;
+    }
+}
+</style>
+{% endblock %}

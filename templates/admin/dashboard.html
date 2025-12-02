@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - EventHub{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .stat-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    a:has(.stat-card) {
+        display: block;
+    }
+    
+    .stat-card:hover .stat-icon i {
+        transform: scale(1.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover .stat-number {
+        transform: scale(1.05);
+        transition: transform 0.3s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4 align-items-center">
+        <div class="col-lg-5" data-aos="fade-down">
+            <h1 class="display-5 fw-bold text-primary">
+                <i class="fas fa-tachometer-alt me-3"></i>Admin Dashboard
+            </h1>
+            <p class="lead text-muted mb-0">Welcome back, {{ current_user.name }}!</p>
+        </div>
+        <div class="col-lg-7 text-end" data-aos="fade-down" data-aos-delay="100">
+            <a href="{{ url_for('user.explore') }}" class="btn btn-primary btn-lg shadow-sm hover-lift me-2">
+                <i class="fas fa-home me-2"></i>Home
+            </a>
+            <a href="{{ url_for('admin.add_event') }}" class="btn btn-success btn-lg shadow-sm hover-lift me-2">
+                <i class="fas fa-plus-circle me-2"></i>Add Event
+            </a>
+            <a href="{{ url_for('admin.events') }}" class="btn btn-danger btn-lg shadow-sm hover-lift">
+                <i class="fas fa-tasks me-2"></i>Manage Events
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+            <a href="{{ url_for('admin.users') }}" class="text-decoration-none">
+                <div class="stat-card card border-0 shadow-sm h-100 hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="stat-icon mb-3">
+                            <i class="fas fa-users fa-3x text-primary"></i>
+                        </div>
+                        <h3 class="stat-number fw-bold text-primary counter" data-count="{{ stats.total_users }}">0</h3>
+                        <p class="stat-label text-muted mb-0">Total Users</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+            <a href="{{ url_for('admin.events') }}" class="text-decoration-none">
+                <div class="stat-card card border-0 shadow-sm h-100 hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="stat-icon mb-3">
+                            <i class="fas fa-calendar fa-3x text-success"></i>
+                        </div>
+                        <h3 class="stat-number fw-bold text-success counter" data-count="{{ stats.total_events }}">0</h3>
+                        <p class="stat-label text-muted mb-0">Active Events</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+            <a href="{{ url_for('admin.bookings') }}" class="text-decoration-none">
+                <div class="stat-card card border-0 shadow-sm h-100 hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="stat-icon mb-3">
+                            <i class="fas fa-ticket-alt fa-3x text-info"></i>
+                        </div>
+                        <h3 class="stat-number fw-bold text-info counter" data-count="{{ stats.total_bookings }}">0</h3>
+                        <p class="stat-label text-muted mb-0">Total Bookings</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="400">
+            <a href="{{ url_for('admin.bookings') }}?status=pending" class="text-decoration-none">
+                <div class="stat-card card border-0 shadow-sm h-100 hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="stat-icon mb-3">
+                            <i class="fas fa-clock fa-3x text-warning"></i>
+                        </div>
+                        <h3 class="stat-number fw-bold text-warning counter" data-count="{{ stats.pending_bookings }}">0</h3>
+                        <p class="stat-label text-muted mb-0">Pending Bookings</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>Booking Trends
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="bookingChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4" data-aos="fade-left">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="fas fa-chart-pie me-2 text-success"></i>Booking Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-5">
+        <div class="col-12" data-aos="fade-up">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="fas fa-bolt me-2 text-primary"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.add_event') }}" class="btn btn-primary btn-lg w-100 hover-lift">
+                                <i class="fas fa-plus-circle me-2"></i>Add Event
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.bookings') }}" class="btn btn-warning btn-lg w-100 hover-lift">
+                                <i class="fas fa-check-circle me-2"></i>Review Bookings
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.users') }}" class="btn btn-info btn-lg w-100 hover-lift">
+                                <i class="fas fa-user-friends me-2"></i>Manage Users
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.reports') }}" class="btn btn-success btn-lg w-100 hover-lift">
+                                <i class="fas fa-chart-bar me-2"></i>View Reports
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row g-4">
+        <div class="col-lg-8" data-aos="fade-up">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="fas fa-history me-2 text-primary"></i>Recent Bookings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_bookings %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Event</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in recent_bookings %}
+                                    <tr>
+                                        <td>
+                                            <div>
+                                                <strong>{{ booking.user_name }}</strong><br>
+                                                <small class="text-muted">{{ booking.email }}</small>
+                                            </div>
+                                        </td>
+                                        <td>{{ booking.event_title }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if booking.status == 'approved' else 'warning' if booking.status == 'pending' else 'danger' }}">
+                                                {{ booking.status.title() }}
+                                            </span>
+                                        </td>
+                                        <td>{{ booking.booking_date[:10] }}</td>
+                                        <td>
+                                            {% if booking.status == 'pending' %}
+                                                <a href="{{ url_for('admin.approve_booking', booking_id=booking.id) }}" class="btn btn-sm btn-success me-1">
+                                                    <i class="fas fa-check"></i>
+                                                </a>
+                                                <a href="{{ url_for('admin.reject_booking', booking_id=booking.id) }}" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-times"></i>
+                                                </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No recent bookings</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="fas fa-calendar-check me-2 text-success"></i>Upcoming Events
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_events %}
+                        {% for event in upcoming_events %}
+                        <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                            <div class="flex-shrink-0">
+                                <div class="bg-primary text-white rounded p-2">
+                                    <i class="fas fa-calendar"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">{{ event.title }}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>{{ event.date }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No upcoming events</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Counter animation
+function animateCounters() {
+    const counters = document.querySelectorAll('.counter');
+    counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-count'));
+        const duration = 1500;
+        const step = target / (duration / 16);
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+                counter.textContent = target;
+                clearInterval(timer);
+            } else {
+                counter.textContent = Math.floor(current);
+            }
+        }, 16);
+    });
+}
+
+// Initialize charts
+function initializeCharts() {
+    // Booking trends chart
+    const bookingCtx = document.getElementById('bookingChart').getContext('2d');
+    new Chart(bookingCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Bookings',
+                data: [12, 19, 3, 5, 2, 3],
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    // Status chart
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Approved', 'Pending', 'Rejected'],
+            datasets: [{
+                data: [{{ stats.total_bookings - stats.pending_bookings }}, {{ stats.pending_bookings }}, 5],
+                backgroundColor: [
+                    'rgb(40, 167, 69)',
+                    'rgb(255, 193, 7)',
+                    'rgb(220, 53, 69)'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    animateCounters();
+    initializeCharts();
+});
+</script>
+{% endblock %}

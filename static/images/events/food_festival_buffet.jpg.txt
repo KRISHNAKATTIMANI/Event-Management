@@ -1,0 +1,6 @@
+# Food Festival Event Image
+# This is a placeholder file to represent the food festival buffet image
+# In a real implementation, the actual image file would be placed here
+# Image shows: Professional buffet setup with multiple chafing dishes containing various food items
+# Setting: Elegant dining room with warm lighting and formal table setting
+# Perfect for: Food Festival event showcasing culinary diversity and professional catering

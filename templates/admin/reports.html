@@ -1,0 +1,511 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics - EventHub Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-card {
+        transition: var(--transition);
+        border: none;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .report-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 400px;
+        margin: 20px 0;
+    }
+    
+    .metric-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .metric-card h3 {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+    
+    .date-range-picker {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: var(--border-radius);
+        padding: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8" data-aos="fade-down">
+            <h1 class="display-6 fw-bold text-primary mb-0">
+                <i class="fas fa-chart-line me-3"></i>Reports & Analytics
+            </h1>
+            <p class="lead text-muted">Comprehensive insights and performance metrics</p>
+        </div>
+        <div class="col-md-4 text-end" data-aos="fade-down" data-aos-delay="200">
+            <div class="dropdown">
+                <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-download me-2"></i>Export Reports
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="exportReport('pdf')"><i class="fas fa-file-pdf me-2"></i>PDF Report</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="exportReport('excel')"><i class="fas fa-file-excel me-2"></i>Excel Report</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="exportReport('csv')"><i class="fas fa-file-csv me-2"></i>CSV Data</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date Range Filter -->
+    <div class="row mb-4">
+        <div class="col-md-12" data-aos="fade-up">
+            <div class="date-range-picker">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label for="startDate" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="startDate" value="2025-01-01">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="endDate" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="endDate" value="2025-12-31">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="reportType" class="form-label">Report Type</label>
+                        <select class="form-select" id="reportType">
+                            <option value="overview">Overview</option>
+                            <option value="events">Events</option>
+                            <option value="users">Users</option>
+                            <option value="bookings">Bookings</option>
+                            <option value="revenue">Revenue</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-primary w-100" onclick="generateReport()">
+                            <i class="fas fa-sync-alt me-2"></i>Update Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3" data-aos="fade-up">
+            <div class="metric-card">
+                <i class="fas fa-calendar-alt fa-2x mb-3"></i>
+                <h3>{{ total_events or 6 }}</h3>
+                <p class="mb-0">Total Events</p>
+            </div>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+            <div class="metric-card bg-success">
+                <i class="fas fa-users fa-2x mb-3"></i>
+                <h3>{{ total_users or 1 }}</h3>
+                <p class="mb-0">Registered Users</p>
+            </div>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+            <div class="metric-card bg-warning">
+                <i class="fas fa-ticket-alt fa-2x mb-3"></i>
+                <h3>{{ total_bookings or 0 }}</h3>
+                <p class="mb-0">Total Bookings</p>
+            </div>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+            <div class="metric-card bg-info">
+                <i class="fas fa-dollar-sign fa-2x mb-3"></i>
+                <h3>$12,450</h3>
+                <p class="mb-0">Total Revenue</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Events Over Time Chart -->
+        <div class="col-lg-8" data-aos="fade-up">
+            <div class="card report-card">
+                <div class="card-header bg-light border-0">
+                    <h6 class="fw-bold mb-0">Events Over Time</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="eventsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Event Categories Chart -->
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="card report-card">
+                <div class="card-header bg-light border-0">
+                    <h6 class="fw-bold mb-0">Event Categories</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="categoriesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue and Bookings Row -->
+    <div class="row mb-4">
+        <!-- Revenue Chart -->
+        <div class="col-lg-6" data-aos="fade-up">
+            <div class="card report-card">
+                <div class="card-header bg-light border-0">
+                    <h6 class="fw-bold mb-0">Monthly Revenue</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bookings Status Chart -->
+        <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="card report-card">
+                <div class="card-header bg-light border-0">
+                    <h6 class="fw-bold mb-0">Booking Status</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="bookingsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Events Table -->
+    <div class="row mb-4">
+        <div class="col-md-12" data-aos="fade-up">
+            <div class="card report-card">
+                <div class="card-header bg-light border-0 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0">Top Performing Events</h6>
+                    <span class="badge bg-primary">Last 30 Days</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Event Name</th>
+                                    <th>Date</th>
+                                    <th>Bookings</th>
+                                    <th>Revenue</th>
+                                    <th>Attendance Rate</th>
+                                    <th>Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-laptop-code text-primary me-3"></i>
+                                            <div>
+                                                <h6 class="mb-0">Tech Conference 2025</h6>
+                                                <small class="text-muted">Technology</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Dec 15, 2025</td>
+                                    <td><span class="badge bg-success">85</span></td>
+                                    <td><span class="fw-bold text-success">$12,750</span></td>
+                                    <td>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-success" style="width: 92%"></div>
+                                        </div>
+                                        <small class="text-muted">92%</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-star text-warning me-1"></i>
+                                            <span>4.8</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-music text-info me-3"></i>
+                                            <div>
+                                                <h6 class="mb-0">Music Festival</h6>
+                                                <small class="text-muted">Entertainment</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Dec 20, 2025</td>
+                                    <td><span class="badge bg-warning">65</span></td>
+                                    <td><span class="fw-bold text-success">$9,750</span></td>
+                                    <td>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-warning" style="width: 78%"></div>
+                                        </div>
+                                        <small class="text-muted">78%</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-star text-warning me-1"></i>
+                                            <span>4.6</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-dumbbell text-danger me-3"></i>
+                                            <div>
+                                                <h6 class="mb-0">Fitness Bootcamp</h6>
+                                                <small class="text-muted">Health & Fitness</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>Jan 5, 2026</td>
+                                    <td><span class="badge bg-info">45</span></td>
+                                    <td><span class="fw-bold text-success">$2,250</span></td>
+                                    <td>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-info" style="width: 90%"></div>
+                                        </div>
+                                        <small class="text-muted">90%</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-star text-warning me-1"></i>
+                                            <span>4.7</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set default end date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('endDate').value = today;
+    
+    initializeCharts();
+});
+
+function initializeCharts() {
+    // Events Over Time Chart
+    const eventsCtx = document.getElementById('eventsChart').getContext('2d');
+    new Chart(eventsCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{
+                label: 'Events Created',
+                data: [2, 1, 3, 2, 4, 3, 2, 5, 4, 3, 6, 4],
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.1)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Event Categories Chart
+    const categoriesCtx = document.getElementById('categoriesChart').getContext('2d');
+    new Chart(categoriesCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Technology', 'Entertainment', 'Education', 'Business', 'Sports'],
+            datasets: [{
+                data: [30, 25, 20, 15, 10],
+                backgroundColor: [
+                    '#007bff',
+                    '#28a745',
+                    '#ffc107',
+                    '#dc3545',
+                    '#6f42c1'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(revenueCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{
+                label: 'Revenue ($)',
+                data: [2500, 1800, 3200, 2800, 4100, 3500, 2900, 4500, 3800, 3200, 4800, 4200],
+                backgroundColor: 'rgba(40, 167, 69, 0.8)',
+                borderColor: '#28a745',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.1)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Bookings Status Chart
+    const bookingsCtx = document.getElementById('bookingsChart').getContext('2d');
+    new Chart(bookingsCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Confirmed', 'Pending', 'Cancelled'],
+            datasets: [{
+                data: [65, 25, 10],
+                backgroundColor: [
+                    '#28a745',
+                    '#ffc107',
+                    '#dc3545'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function generateReport() {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    const reportType = document.getElementById('reportType').value;
+    
+    console.log('Generating report:', { startDate, endDate, reportType });
+    
+    // Show loading animation
+    const btn = event.target;
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+    btn.disabled = true;
+    
+    // Simulate report generation
+    setTimeout(() => {
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+        
+        // Show success message
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-success alert-dismissible fade show';
+        alertDiv.innerHTML = `
+            <strong>Success!</strong> Report generated successfully for ${reportType} from ${startDate} to ${endDate}.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.querySelector('.container').insertBefore(alertDiv, document.querySelector('.container').firstChild);
+        
+        // Auto dismiss after 3 seconds
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 3000);
+    }, 2000);
+}
+
+function exportReport(format) {
+    console.log('Exporting report as:', format);
+    alert(`Exporting report as ${format.toUpperCase()}...`);
+}
+
+// Animation
+if (typeof gsap !== 'undefined') {
+    gsap.from('.metric-card', {
+        duration: 0.6,
+        y: 30,
+        opacity: 0,
+        stagger: 0.1,
+        ease: 'power2.out'
+    });
+    
+    gsap.from('.report-card', {
+        duration: 0.8,
+        y: 20,
+        opacity: 0,
+        stagger: 0.2,
+        delay: 0.5,
+        ease: 'power2.out'
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - EventHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12" data-aos="fade-down">
+            <h1 class="display-5 fw-bold text-primary">
+                Welcome to EventHub
+            </h1>
+            <p class="lead text-muted">{{ session.user_data.name }}</p>
+        </div>
+    </div>
+
+    <!-- User Stats -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="stat-card card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="stat-icon mb-3">
+                        <i class="fas fa-ticket-alt fa-3x text-primary"></i>
+                    </div>
+                    <h3 class="stat-number fw-bold text-primary counter" data-count="{{ user_stats.total_bookings }}">0</h3>
+                    <p class="stat-label text-muted mb-0">Total Bookings</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="stat-card card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="stat-icon mb-3">
+                        <i class="fas fa-check-circle fa-3x text-success"></i>
+                    </div>
+                    <h3 class="stat-number fw-bold text-success counter" data-count="{{ user_stats.approved_bookings }}">0</h3>
+                    <p class="stat-label text-muted mb-0">Approved Bookings</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="stat-card card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="stat-icon mb-3">
+                        <i class="fas fa-clock fa-3x text-warning"></i>
+                    </div>
+                    <h3 class="stat-number fw-bold text-warning counter" data-count="{{ user_stats.pending_bookings }}">0</h3>
+                    <p class="stat-label text-muted mb-0">Pending Bookings</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-5">
+        <div class="col-12" data-aos="fade-up">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="fas fa-bolt me-2 text-primary"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <a href="{{ url_for('user.bookings') }}" class="btn btn-success btn-lg w-100 hover-lift">
+                                <i class="fas fa-ticket-alt me-2"></i>My Bookings
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{{ url_for('user.profile') }}" class="btn btn-info btn-lg w-100 hover-lift">
+                                <i class="fas fa-user me-2"></i>My Profile
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{{ url_for('user.search') }}" class="btn btn-warning btn-lg w-100 hover-lift">
+                                <i class="fas fa-search me-2"></i>Search Events
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Bookings -->
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title fw-bold mb-0">
+                            <i class="fas fa-history me-2 text-primary"></i>Recent Bookings
+                        </h5>
+                        <a href="{{ url_for('user.bookings') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if recent_bookings %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Event</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in recent_bookings %}
+                                    <tr>
+                                        <td>
+                                            <div>
+                                                <strong>{{ booking.title }}</strong><br>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-map-marker-alt me-1"></i>{{ booking.location }}
+                                                </small>
+                                            </div>
+                                        </td>
+                                        <td>{{ booking.date }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if booking.status == 'approved' else 'warning' if booking.status == 'pending' else 'danger' }}">
+                                                {{ booking.status.title() }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if booking.price == 0 %}
+                                                <span class="text-success fw-bold">Free</span>
+                                            {% else %}
+                                                ₹{{ booking.price }}
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-ticket-alt fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No bookings yet</h5>
+                            <p class="text-muted mb-3">Start exploring events to make your first booking!</p>
+                            <a href="{{ url_for('user.events') }}" class="btn btn-primary">
+                                <i class="fas fa-calendar me-2"></i>Browse Events
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Upcoming Events -->
+        <div class="col-lg-4" data-aos="fade-left">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="card-title fw-bold mb-0">
+                        <i class="fas fa-calendar-check me-2 text-success"></i>Upcoming Events
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_events %}
+                        {% for event in upcoming_events %}
+                        <div class="event-item mb-3 pb-3 border-bottom">
+                            <div class="d-flex">
+                                {% if event.image %}
+                                    <img src="{{ event.image }}" class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;" alt="{{ event.title }}">
+                                {% else %}
+                                    <div class="bg-primary text-white rounded me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                        <i class="fas fa-calendar"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ event.title }}</h6>
+                                    <small class="text-muted d-block">
+                                        <i class="fas fa-clock me-1"></i>{{ event.date }}
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-tag me-1"></i>
+                                        {% if event.price == 0 %}
+                                            Free
+                                        {% else %}
+                                            ₹{{ event.price }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <a href="{{ url_for('user.event_detail', event_id=event.id) }}" class="btn btn-sm btn-outline-primary w-100">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        <div class="text-center mt-3">
+                            <a href="{{ url_for('user.events') }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i>View All Events
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No upcoming events</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Counter animation
+function animateCounters() {
+    const counters = document.querySelectorAll('.counter');
+    counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-count'));
+        const duration = 1500;
+        const step = target / (duration / 16);
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+                counter.textContent = target;
+                clearInterval(timer);
+            } else {
+                counter.textContent = Math.floor(current);
+            }
+        }, 16);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    animateCounters();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,524 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Event - EventHub Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-floating .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .preview-card {
+        border: 2px dashed #dee2e6;
+        background: #f8f9fa;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+    }
+    
+    .preview-card.active {
+        border-color: var(--primary-color);
+        background: rgba(0, 123, 255, 0.05);
+    }
+    
+    .image-upload-area {
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    
+    .image-upload-area:hover {
+        background-color: rgba(0, 123, 255, 0.1);
+    }
+    
+    .current-image {
+        max-height: 200px;
+        border-radius: var(--border-radius);
+        object-fit: cover;
+    }
+    
+    .delete-confirm {
+        background: rgba(220, 53, 69, 0.1);
+        border: 1px solid #dc3545;
+        border-radius: var(--border-radius);
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12" data-aos="fade-down">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-primary mb-0">
+                        <i class="fas fa-edit me-3"></i>Edit Event
+                    </h1>
+                    <p class="lead text-muted mb-0">Update event information and details</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('admin.events') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Events
+                    </a>
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="fas fa-trash me-2"></i>Delete Event
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Event Form -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0" data-aos="fade-up">
+                <div class="card-body p-4">
+                    <form action="{{ url_for('admin.edit_event', event_id=event.id) }}" method="POST" enctype="multipart/form-data">
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="fw-bold text-dark mb-3">
+                                    <i class="fas fa-info-circle me-2 text-primary"></i>Basic Information
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="title" name="title" placeholder="Event Title" value="{{ event.title }}" required>
+                                    <label for="title">Event Title *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="form-floating">
+                                    <textarea class="form-control" id="description" name="description" placeholder="Event Description" style="height: 120px;" required>{{ event.description }}</textarea>
+                                    <label for="description">Event Description *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date and Time -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="fw-bold text-dark mb-3">
+                                    <i class="fas fa-calendar me-2 text-primary"></i>Date & Time
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="date" class="form-control" id="date" name="date" value="{{ event.date }}" required>
+                                    <label for="date">Event Date *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="time" class="form-control" id="time" name="time" value="{{ event.time }}" required>
+                                    <label for="time">Event Time *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Location and Details -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="fw-bold text-dark mb-3">
+                                    <i class="fas fa-map-marker-alt me-2 text-primary"></i>Location & Details
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="location" name="location" placeholder="Event Location" value="{{ event.location }}" required>
+                                    <label for="location">Event Location *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="price" name="price" placeholder="Ticket Price" step="0.01" min="0" value="{{ event.price }}">
+                                    <label for="price">Ticket Price ($)</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="capacity" name="capacity" placeholder="Maximum Capacity" min="1" value="{{ event.capacity }}" required>
+                                    <label for="capacity">Maximum Capacity *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Featured Event -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="card bg-light border-0">
+                                    <div class="card-body py-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="featured" name="featured" value="1" {{ 'checked' if event.featured else '' }}>
+                                            <label class="form-check-label d-flex align-items-center" for="featured">
+                                                <i class="fas fa-star me-2 text-warning"></i>
+                                                <div>
+                                                    <strong class="text-primary">Featured Event</strong>
+                                                    <small class="text-muted d-block">Display this event on the login page carousel</small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Event Status -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="fw-bold text-dark mb-3">
+                                    <i class="fas fa-toggle-on me-2 text-primary"></i>Event Status
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="status" name="status">
+                                        <option value="active" {{ 'selected' if event.status =='active' else '' }}>Active</option>
+                                        <option value="inactive" {{ 'selected' if event.status == 'inactive' else '' }}>Inactive</option>
+                                        <option value="cancelled" {{ 'selected' if event.status == 'cancelled' else '' }}>Cancelled</option>
+                                        <option value="completed" {{ 'selected' if event.status == 'completed' else '' }}>Completed</option>
+                                    </select>
+                                    <label for="status">Event Status</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Current Image Display -->
+                        {% if event.image %}
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <h5 class="fw-bold text-dark mb-3">
+                                    <i class="fas fa-image me-2 text-primary"></i>Current Image
+                                </h5>
+                                <div class="text-center mb-3">
+                                    <img src="{{ event.image }}" alt="{{ event.title }}" class="current-image img-fluid">
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Image Upload -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="fw-bold text-dark mb-3">
+                                    <i class="fas fa-upload me-2 text-primary"></i>Update Image (Optional)
+                                </h5>
+                                <div class="image-upload-area p-4 text-center preview-card" onclick="document.getElementById('image').click()">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted mb-2">Click to upload new event image</p>
+                                    <small class="text-muted">Supported formats: JPG, PNG, GIF (Max: 5MB)</small>
+                                    <input type="file" class="form-control d-none" id="image" name="image" accept="image/*">
+                                </div>
+                                <div id="image-preview" class="mt-3 d-none">
+                                    <img id="preview-img" src="" alt="Preview" class="img-fluid rounded" style="max-height: 200px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button type="button" class="btn btn-outline-secondary px-4" onclick="history.back()">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </button>
+                                    <button type="submit" class="btn btn-success px-4">
+                                        <i class="fas fa-save me-2"></i>Update Event
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Card -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 position-sticky" style="top: 120px;" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-header bg-light border-0">
+                    <h6 class="fw-bold mb-0 text-dark">
+                        <i class="fas fa-eye me-2 text-primary"></i>Live Preview
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <div id="preview-card" class="card border-0">
+                        <div id="preview-image" class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            {% if event.image %}
+                                <img src="{{ event.image }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <i class="fas fa-image fa-3x text-muted"></i>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <h5 id="preview-title" class="card-title">{{ event.title }}</h5>
+                            <p id="preview-description" class="card-text text-muted small">{{ event.description[:100] }}...</p>
+                            <div class="row text-center mt-3">
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Date</small>
+                                    <span id="preview-date" class="fw-bold">{{ event.date }}</span>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Price</small>
+                                    <span id="preview-price" class="fw-bold">${{ event.price or '0.00' }}</span>
+                                </div>
+                            </div>
+                            <div class="text-center mt-2">
+                                <small class="text-muted d-block">Location</small>
+                                <span id="preview-location" class="fw-bold">{{ event.location }}</span>
+                            </div>
+                            <div class="text-center mt-2">
+                                <span id="preview-status" class="badge bg-{{ 'success' if event.status == 'active' else 'warning' }}">
+                                    {{ event.status.title() }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Statistics -->
+            <div class="card shadow-sm border-0 mt-3" data-aos="fade-up" data-aos-delay="400">
+                <div class="card-header bg-light border-0">
+                    <h6 class="fw-bold mb-0 text-dark">
+                        <i class="fas fa-chart-bar me-2 text-primary"></i>Event Statistics
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary mb-0">0</h4>
+                            <small class="text-muted">Bookings</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success mb-0">{{ event.capacity }}</h4>
+                            <small class="text-muted">Capacity</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-warning mb-0">0%</h4>
+                            <small class="text-muted">Filled</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-info mb-0">${{ event.price or '0' }}</h4>
+                            <small class="text-muted">Price</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Delete Event
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="delete-confirm">
+                    <h6 class="text-danger fw-bold">
+                        <i class="fas fa-warning me-2"></i>Warning: This action cannot be undone!
+                    </h6>
+                    <p class="mb-2">You are about to permanently delete:</p>
+                    <ul class="mb-3">
+                        <li><strong>Event:</strong> {{ event.title }}</li>
+                        <li><strong>Date:</strong> {{ event.date }} at {{ event.time }}</li>
+                        <li><strong>Location:</strong> {{ event.location }}</li>
+                    </ul>
+                    <p class="text-danger mb-0">
+                        <i class="fas fa-info-circle me-1"></i>
+                        This will also remove all associated bookings and cannot be recovered.
+                    </p>
+                </div>
+                
+                <div class="mt-3">
+                    <label for="confirmDelete" class="form-label">Type "DELETE" to confirm:</label>
+                    <input type="text" class="form-control" id="confirmDelete" placeholder="Type DELETE here">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn" disabled onclick="deleteEvent()">
+                    <i class="fas fa-trash me-2"></i>Delete Event
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form elements
+    const titleInput = document.getElementById('title');
+    const descriptionInput = document.getElementById('description');
+    const dateInput = document.getElementById('date');
+    const locationInput = document.getElementById('location');
+    const priceInput = document.getElementById('price');
+    const statusInput = document.getElementById('status');
+    const imageInput = document.getElementById('image');
+
+    // Preview elements
+    const previewTitle = document.getElementById('preview-title');
+    const previewDescription = document.getElementById('preview-description');
+    const previewDate = document.getElementById('preview-date');
+    const previewLocation = document.getElementById('preview-location');
+    const previewPrice = document.getElementById('preview-price');
+    const previewStatus = document.getElementById('preview-status');
+    const previewImage = document.getElementById('preview-image');
+
+    // Live preview updates
+    titleInput?.addEventListener('input', function() {
+        previewTitle.textContent = this.value || '{{ event.title }}';
+    });
+
+    descriptionInput?.addEventListener('input', function() {
+        const text = this.value || '{{ event.description }}';
+        previewDescription.textContent = text.length > 100 ? text.substring(0, 100) + '...' : text;
+    });
+
+    dateInput?.addEventListener('change', function() {
+        if (this.value) {
+            const date = new Date(this.value);
+            previewDate.textContent = date.toLocaleDateString();
+        } else {
+            previewDate.textContent = '{{ event.date }}';
+        }
+    });
+
+    locationInput?.addEventListener('input', function() {
+        previewLocation.textContent = this.value || '{{ event.location }}';
+    });
+
+    priceInput?.addEventListener('input', function() {
+        const price = parseFloat(this.value) || {{ event.price or 0 }};
+        previewPrice.textContent = '$' + price.toFixed(2);
+    });
+
+    statusInput?.addEventListener('change', function() {
+        const status = this.value;
+        let badgeClass = 'bg-warning';
+        
+        switch(status) {
+            case 'active': badgeClass = 'bg-success'; break;
+            case 'inactive': badgeClass = 'bg-secondary'; break;
+            case 'cancelled': badgeClass = 'bg-danger'; break;
+            case 'completed': badgeClass = 'bg-info'; break;
+        }
+        
+        previewStatus.className = `badge ${badgeClass}`;
+        previewStatus.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+    });
+
+    // Image upload and preview
+    imageInput?.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.innerHTML = `<img src="${e.target.result}" class="card-img-top" style="height: 200px; object-fit: cover;">`;
+                
+                // Show individual preview
+                const imgPreview = document.getElementById('image-preview');
+                const previewImg = document.getElementById('preview-img');
+                previewImg.src = e.target.result;
+                imgPreview.classList.remove('d-none');
+                
+                // Update upload area
+                document.querySelector('.image-upload-area').classList.add('active');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Delete confirmation
+    const confirmDeleteInput = document.getElementById('confirmDelete');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+    confirmDeleteInput?.addEventListener('input', function() {
+        confirmDeleteBtn.disabled = this.value.toUpperCase() !== 'DELETE';
+    });
+
+    // Form validation
+    const form = document.querySelector('form');
+    form?.addEventListener('submit', function(e) {
+        const requiredFields = form.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                isValid = false;
+                field.classList.add('is-invalid');
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+        }
+    });
+
+    // Set minimum date to today for future events
+    const today = new Date().toISOString().split('T')[0];
+    if (dateInput && new Date(dateInput.value) >= new Date()) {
+        dateInput.min = today;
+    }
+
+    // Animation for form sections
+    if (typeof gsap !== 'undefined') {
+        gsap.from('.card', {
+            duration: 0.6,
+            y: 30,
+            opacity: 0,
+            stagger: 0.2,
+            ease: 'power2.out'
+        });
+    }
+});
+
+function deleteEvent() {
+    // In a real application, this would make an AJAX call to delete the event
+    alert('Event deleted successfully! (This is a demo - no actual deletion occurred)');
+    
+    // Close modal and redirect
+    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+    modal.hide();
+    
+    // Redirect to events list after a short delay
+    setTimeout(() => {
+        window.location.href = '{{ url_for("admin.events") }}';
+    }, 1000);
+}
+</script>
+{% endblock %}

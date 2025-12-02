@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings - EventHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12" data-aos="fade-down">
+            <h1 class="display-5 fw-bold text-primary">
+                <i class="fas fa-ticket-alt me-3"></i>My Bookings
+            </h1>
+            <p class="lead text-muted">Track your event bookings and their status</p>
+        </div>
+    </div>
+
+    <!-- Bookings List -->
+    <div class="row">
+        {% if bookings %}
+            {% for booking in bookings %}
+            <div class="col-12 mb-4" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                <div class="card border-0 shadow-sm hover-lift">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-primary text-white rounded p-3">
+                                            <i class="fas fa-calendar-alt fa-2x"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h4 class="fw-bold mb-2">{{ booking.title }}</h4>
+                                        <div class="event-details">
+                                            <div class="row g-3">
+                                                <div class="col-sm-6">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fas fa-calendar text-primary me-2"></i>
+                                                        <span><strong>{{ booking.date }}</strong></span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fas fa-clock text-info me-2"></i>
+                                                        <span>{{ booking.time or 'Time TBD' }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                                        <span>{{ booking.location }}</span>
+                                                    </div>
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fas fa-tag text-success me-2"></i>
+                                                        <span>
+                                                            {% if booking.price == 0 %}
+                                                                <span class="badge bg-success">Free Event</span>
+                                                            {% else %}
+                                                                <strong>₹{{ booking.price }}</strong>
+                                                            {% endif %}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="mb-3">
+                                    <span class="badge fs-6 bg-{{ 'success' if booking.status == 'approved' else 'warning' if booking.status == 'pending' else 'danger' if booking.status == 'rejected' else 'secondary' }}">
+                                        {% if booking.status == 'approved' %}
+                                            <i class="fas fa-check-circle me-1"></i>Approved
+                                        {% elif booking.status == 'pending' %}
+                                            <i class="fas fa-clock me-1"></i>Pending Review
+                                        {% elif booking.status == 'rejected' %}
+                                            <i class="fas fa-times-circle me-1"></i>Rejected
+                                        {% elif booking.status == 'cancelled' %}
+                                            <i class="fas fa-ban me-1"></i>Cancelled
+                                        {% else %}
+                                            {{ booking.status.title() }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div class="booking-date mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>Booked on: {{ booking.booking_date[:10] }}
+                                    </small>
+                                </div>
+                                <div class="booking-actions">
+                                    {% if booking.status == 'pending' %}
+                                        <button class="btn btn-outline-danger btn-sm" 
+                                                onclick="cancelBooking({{ booking.id }})">
+                                            <i class="fas fa-times me-1"></i>Cancel Booking
+                                        </button>
+                                    {% elif booking.status == 'approved' %}
+                                        <div class="d-grid gap-2">
+                                            <small class="text-success">
+                                                <i class="fas fa-check-circle me-1"></i>Ready to attend!
+                                            </small>
+                                        </div>
+                                    {% elif booking.status == 'rejected' %}
+                                        <small class="text-muted">
+                                            <i class="fas fa-info-circle me-1"></i>Booking was not approved
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="text-center py-5" data-aos="fade-up">
+                    <i class="fas fa-ticket-alt fa-4x text-muted mb-4"></i>
+                    <h3 class="text-muted mb-3">No Bookings Yet</h3>
+                    <p class="text-muted mb-4">
+                        You haven't booked any events yet. Start exploring amazing events and make your first booking!
+                    </p>
+                    <a href="{{ url_for('user.events') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-calendar me-2"></i>Browse Events
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Cancel Booking Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>Cancel Booking
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this booking? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Booking</button>
+                <form method="GET" id="cancelForm" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times me-1"></i>Cancel Booking
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function cancelBooking(bookingId) {
+    const modal = new bootstrap.Modal(document.getElementById('cancelModal'));
+    const cancelForm = document.getElementById('cancelForm');
+    
+    cancelForm.action = `/user/bookings/${bookingId}/cancel`;
+    modal.show();
+}
+
+// Add animation to status badges
+document.addEventListener('DOMContentLoaded', function() {
+    // Wait for GSAP to be loaded
+    if (typeof gsap !== 'undefined') {
+        const badges = document.querySelectorAll('.badge');
+        badges.forEach(badge => {
+            gsap.from(badge, {
+                duration: 0.5,
+                scale: 0,
+                ease: 'back.out(1.7)',
+                delay: Math.random() * 0.5
+            });
+        });
+    } else {
+        // Fallback animation without GSAP
+        const badges = document.querySelectorAll('.badge');
+        badges.forEach((badge, index) => {
+            badge.style.animation = `fadeInScale 0.5s ease-out ${index * 0.1}s both`;
+        });
+    }
+});
+</script>
+{% endblock %}

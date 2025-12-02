@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Register - EventHub{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-lg border-0 animate__animated animate__fadeInUp" data-aos="fade-up">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-user-plus fa-3x text-success mb-3"></i>
+                            <h2 class="fw-bold">Create Account</h2>
+                            <p class="text-muted">Join EventHub today</p>
+                        </div>
+
+                        <form method="POST" id="registerForm">
+                            <div class="mb-3">
+                                <label for="full_name" class="form-label fw-bold">
+                                    <i class="fas fa-user me-2"></i>Full Name
+                                </label>
+                                <input type="text" 
+                                       class="form-control form-control-lg" 
+                                       id="full_name" 
+                                       name="full_name" 
+                                       required 
+                                       placeholder="Enter your full name">
+                                <div class="invalid-feedback" id="fullNameError"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="account_type" class="form-label fw-bold">
+                                    <i class="fas fa-user-tag me-2"></i>Account Type
+                                </label>
+                                <select class="form-select form-select-lg" id="account_type" name="account_type" required>
+                                    <option value="">Choose account type...</option>
+                                    <option value="user">User Account</option>
+                                    <option value="admin">Admin Account</option>
+                                </select>
+                                <div class="invalid-feedback" id="accountTypeError"></div>
+                                <div id="accountTypeHelp" class="form-text"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label fw-bold">
+                                    <i class="fas fa-phone me-2"></i>Phone Number
+                                </label>
+                                <input type="tel" 
+                                       class="form-control form-control-lg" 
+                                       id="phone" 
+                                       name="phone" 
+                                       required 
+                                       placeholder="Enter your phone number"
+                                       pattern="[0-9]{10}"
+                                       maxlength="10">
+                                <div class="invalid-feedback" id="phoneError"></div>
+                                <div class="form-text">Enter 10-digit phone number</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-2"></i>Gmail ID
+                                </label>
+                                <input type="email" 
+                                       class="form-control form-control-lg" 
+                                       id="email" 
+                                       name="email" 
+                                       required 
+                                       placeholder="Enter your Gmail ID">
+                                <div class="invalid-feedback" id="emailError"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" 
+                                           class="form-control form-control-lg" 
+                                           id="password" 
+                                           name="password" 
+                                           required 
+                                           placeholder="Create a password">
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="invalid-feedback" id="passwordError"></div>
+                                <div class="form-text">Password must be at least 6 characters long</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="confirm_password" class="form-label fw-bold">
+                                    <i class="fas fa-lock me-2"></i>Confirm Password
+                                </label>
+                                <input type="password" 
+                                       class="form-control form-control-lg" 
+                                       id="confirm_password" 
+                                       name="confirm_password" 
+                                       required 
+                                       placeholder="Confirm your password">
+                                <div class="invalid-feedback" id="confirmPasswordError"></div>
+                            </div>
+
+                            <div class="mb-3 form-check">
+                                <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                                <label class="form-check-label" for="agreeTerms">
+                                    I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> 
+                                    and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-lg w-100 mb-3" id="registerBtn">
+                                <i class="fas fa-user-plus me-2"></i>
+                                <span class="btn-text">Create Account</span>
+                                <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                            </button>
+                        </form>
+
+                        <div class="text-center">
+                            <p class="mb-0">Already have an account? 
+                                <a href="{{ url_for('auth.login') }}" class="text-decoration-none fw-bold">
+                                    Sign in here
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const registerForm = document.getElementById('registerForm');
+    const registerBtn = document.getElementById('registerBtn');
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('password');
+
+    // Toggle password visibility
+    togglePassword.addEventListener('click', function() {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        
+        const icon = this.querySelector('i');
+        icon.classList.toggle('fa-eye');
+        icon.classList.toggle('fa-eye-slash');
+    });
+
+    // Form validation
+    registerForm.addEventListener('submit', function(e) {
+        const fullName = document.getElementById('full_name').value;
+        const phone = document.getElementById('phone').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm_password').value;
+        const accountType = document.getElementById('account_type').value;
+        
+        let isValid = true;
+
+        // Clear previous errors
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+
+        // Full name validation
+        if (!fullName || fullName.trim().length < 3) {
+            document.getElementById('full_name').classList.add('is-invalid');
+            document.getElementById('fullNameError').textContent = 'Full name must be at least 3 characters';
+            isValid = false;
+        }
+
+        // Account type validation
+        if (!accountType) {
+            document.getElementById('account_type').classList.add('is-invalid');
+            document.getElementById('accountTypeError').textContent = 'Please select an account type';
+            isValid = false;
+        }
+
+        // Phone validation
+        if (!phone) {
+            document.getElementById('phone').classList.add('is-invalid');
+            document.getElementById('phoneError').textContent = 'Phone number is required';
+            isValid = false;
+        } else if (!/^[0-9]{10}$/.test(phone)) {
+            document.getElementById('phone').classList.add('is-invalid');
+            document.getElementById('phoneError').textContent = 'Please enter a valid 10-digit phone number';
+            isValid = false;
+        }
+
+        // Email validation
+        if (!email) {
+            document.getElementById('email').classList.add('is-invalid');
+            document.getElementById('emailError').textContent = 'Email is required';
+            isValid = false;
+        } else if (!isValidEmail(email)) {
+            document.getElementById('email').classList.add('is-invalid');
+            document.getElementById('emailError').textContent = 'Please enter a valid email address';
+            isValid = false;
+        }
+
+        // Password validation
+        if (!password) {
+            document.getElementById('password').classList.add('is-invalid');
+            document.getElementById('passwordError').textContent = 'Password is required';
+            isValid = false;
+        } else if (password.length < 6) {
+            document.getElementById('password').classList.add('is-invalid');
+            document.getElementById('passwordError').textContent = 'Password must be at least 6 characters';
+            isValid = false;
+        }
+
+        // Confirm password validation
+        if (password !== confirmPassword) {
+            document.getElementById('confirm_password').classList.add('is-invalid');
+            document.getElementById('confirmPasswordError').textContent = 'Passwords do not match';
+            isValid = false;
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+            return false;
+        }
+
+        // Show loading state
+        const btnText = registerBtn.querySelector('.btn-text');
+        const spinner = registerBtn.querySelector('.spinner-border');
+        
+        btnText.textContent = 'Creating Account...';
+        spinner.classList.remove('d-none');
+        registerBtn.disabled = true;
+    });
+
+    // Email validation helper
+    function isValidEmail(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+    }
+
+    // Handle account type selection
+    const accountTypeSelect = document.getElementById('account_type');
+    if (accountTypeSelect) {
+        accountTypeSelect.addEventListener('change', function() {
+            const selectedType = this.value;
+            const helpText = document.getElementById('accountTypeHelp');
+            
+            if (selectedType === 'admin') {
+                helpText.innerHTML = `
+                    <div class="alert alert-warning mt-2 mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        <strong>Admin Account:</strong> Full system access to manage events, users, and platform settings.
+                    </div>
+                `;
+            } else if (selectedType === 'user') {
+                helpText.innerHTML = `
+                    <div class="alert alert-info mt-2 mb-0">
+                        <i class="fas fa-user me-2"></i>
+                        <strong>User Account:</strong> You can browse events, make bookings, and manage your profile. Perfect for event attendees.
+                    </div>
+                `;
+            } else {
+                helpText.innerHTML = '';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
